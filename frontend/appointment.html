@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html ng-app="MediCareApp">
+<head>
+  <title>MediCare - Appointment Booking</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+</head>
+<body ng-controller="AppointmentController">
+
+<div class="container">
+  <h2>Book an Appointment</h2>
+  <p>Welcome, <strong>{{ loggedInUser }}</strong>!</p>
+
+  <form ng-submit="submitAppointment()">
+    <label>Patient Name:</label>
+    <input type="text" ng-model="appointment.name" required>
+
+    <label>Select Doctor:</label>
+    <select ng-model="appointment.doctor" required>
+      <option ng-repeat="doc in doctors" value="{{doc.name}}">
+        {{doc.name}} - {{doc.specialization}}
+      </option>
+    </select>
+
+    <label>Date:</label>
+    <input type="date" ng-model="appointment.date" required>
+
+    <button type="submit">Book Now</button>
+  </form>
+
+  <div class="message" ng-class="{'success': success, 'error': !success}">
+    {{ message }}
+  </div>
+</div>
+
+<script>
+var app = angular.module('MediCareApp', []);
+app.controller('AppointmentController', function($scope, $http) {
+  $scope.loggedInUser = localStorage.getItem("username") || "Guest";
+  $scope.appointment = { name: '', doctor: '', date: '' };
+  $scope.message = '';
+  $scope.success = false;
+
+  $scope.doctors = [
+    { name: 'Dr. Ravi Kumar', specialization: 'Cardiologist' },
+    { name: 'Dr. Priya Sharma', specialization: 'Dermatologist' },
+    { name: 'Dr. Ahmed Ali', specialization: 'Orthopedic' }
+  ];
+
+  $scope.submitAppointment = function() {
+    $http.post('http://localhost:5000/api/appointments', {
+      username: $scope.loggedInUser,
+      name: $scope.appointment.name,
+      doctor: $scope.appointment.doctor,
+      date: $scope.appointment.date
+    }).then(function(response){
+      $scope.message = response.data.message;
+      $scope.success = true;
+    }, function(error){
+      $scope.message = (error.data && error.data.message) || "Error booking appointment!";
+      $scope.success = false;
+    });
+  };
+});
+</script>
+
+</body>
+</html>

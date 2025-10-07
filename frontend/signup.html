@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html ng-app="SignupApp">
+<head>
+  <title>MediCare - Sign Up</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+</head>
+<body ng-controller="SignupController">
+
+<div class="login-box">
+  <h2>Patient Sign Up</h2>
+  <form ng-submit="signup()">
+    <p class="error-message" ng-if="signupError">{{ signupError }}</p>
+    <p class="success-message" ng-if="signupSuccess">{{ signupSuccess }}</p>
+
+    <input type="text" placeholder="Enter Username" ng-model="username" required>
+    <input type="password" placeholder="Enter Password" ng-model="password" required>
+    <button type="submit">Sign Up</button>
+    <p>Already have an account? <a href="login.html">Login</a></p>
+  </form>
+</div>
+
+<script>
+var app = angular.module('SignupApp', []);
+app.controller('SignupController', function($scope, $http){
+  $scope.username = '';
+  $scope.password = '';
+  $scope.signupError = '';
+  $scope.signupSuccess = '';
+
+  $scope.signup = function(){
+    $http.post('http://localhost:5000/api/auth/signup', {
+      username: $scope.username,
+      password: $scope.password
+    }).then(function(response){
+      $scope.signupSuccess = response.data.message;
+      $scope.signupError = '';
+      setTimeout(() => window.location.href = "login.html", 1500);
+    }, function(error){
+      $scope.signupError = (error.data && error.data.message) || "Registration failed";
+      $scope.signupSuccess = '';
+    });
+  };
+});
+</script>
+
+</body>
+</html>
